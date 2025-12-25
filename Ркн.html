@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рулетка Роскомнадзора</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 40px;
+            padding: 15px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-icon {
+            font-size: 48px;
+            color: #ff4444;
+        }
+        
+        .logo-text {
+            font-size: 32px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .question {
+            font-size: 24px;
+            color: #ffcc00;
+            margin-left: 20px;
+            font-style: italic;
+        }
+        
+        .roulette-container {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            margin: 40px 0;
+            overflow: hidden;
+            border-radius: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 3px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .roulette-track {
+            display: flex;
+            position: absolute;
+            height: 100%;
+            transition: transform 2s cubic-bezier(0.17, 0.67, 0.22, 1);
+        }
+        
+        .roulette-item {
+            width: 180px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .roulette-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        
+        .roulette-name {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .center-line {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background-color: #ff4444;
+            box-shadow: 0 0 10px #ff4444;
+            z-index: 10;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        
+        .spin-button {
+            background: linear-gradient(to right, #ff4444, #ff8800);
+            color: white;
+            border: none;
+            padding: 18px 45px;
+            font-size: 22px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 68, 68, 0.4);
+            letter-spacing: 1px;
+        }
+        
+        .spin-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 68, 68, 0.6);
+        }
+        
+        .spin-button:active {
+            transform: translateY(1px);
+        }
+        
+        .spin-button:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .result-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .result-content {
+            background: linear-gradient(145deg, #1a1a2e, #16213e);
+            width: 90%;
+            max-width: 500px;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(255, 68, 68, 0.3);
+            position: relative;
+        }
+        
+        .result-icon {
+            font-size: 70px;
+            margin-bottom: 20px;
+            color: #ff4444;
+        }
+        
+        .result-title {
+            font-size: 32px;
+            color: #ffcc00;
+            margin-bottom: 20px;
+        }
+        
+        .result-text {
+            font-size: 24px;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+        
+        .salary {
+            font-size: 28px;
+            color: #4CAF50;
+            font-weight: bold;
+            margin: 25px 0;
+            padding: 15px;
+            background: rgba(76, 175, 80, 0.1);
+            border-radius: 10px;
+            border: 2px dashed #4CAF50;
+        }
+        
+        .close-button {
+            background: #ff4444;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        .close-button:hover {
+            background: #ff6666;
+            transform: translateY(-2px);
+        }
+        
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100%;
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .question {
+                margin-left: 0;
+                margin-top: 15px;
+            }
+            
+            .logo-text {
+                font-size: 26px;
+            }
+            
+            .result-content {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="logo-text">Роскомнадзор</div>
+            </div>
+            <div class="question">Что сегодня заблокировать?</div>
+        </div>
+        
+        <div class="roulette-container">
+            <div class="roulette-track" id="rouletteTrack">
+                <!-- Рулетка будет заполнена через JavaScript -->
+            </div>
+            <div class="center-line"></div>
+        </div>
+        
+        <div class="controls">
+            <button class="spin-button" id="spinButton">Выбрать</button>
+        </div>
+    </div>
+    
+    <div class="result-modal" id="resultModal">
+        <div class="result-content">
+            <div class="result-icon">
+                <i class="fas fa-trophy"></i>
+            </div>
+            <h2 class="result-title">Поздравляем!</h2>
+            <div class="result-text">Вы успешно заблокировали <span id="blockedService">YouTube</span></div>
+            <div class="salary">Ваша зарплата: <span id="salaryAmount">10.000</span> ₽</div>
+            <button class="close-button" id="closeButton">Закрыть</button>
+        </div>
+    </div>
+    
+   
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Данные для рулетки
+            const services = [
+                { name: "YouTube", icon: "fab fa-youtube", color: "#FF0000" },
+                { name: "Telegram", icon: "fab fa-telegram", color: "#0088cc" },
+                { name: "Roblox", icon: "fas fa-gamepad", color: "#FF1C1C" },
+                { name: "Google", icon: "fab fa-google", color: "#4285F4" },
+                { name: "WhatsApp", icon: "fab fa-whatsapp", color: "#25D366" },
+                { name: "VK", icon: "fab fa-vk", color: "#4C75A3" },
+                { name: "Twitter", icon: "fab fa-twitter", color: "#1DA1F2" },
+                { name: "Instagram", icon: "fab fa-instagram", color: "#E4405F" },
+                { name: "TikTok", icon: "fab fa-tiktok", color: "#000000" },
+                { name: "Facebook", icon: "fab fa-facebook", color: "#1877F2" }
+            ];
+            
+            const rouletteTrack = document.getElementById('rouletteTrack');
+            const spinButton = document.getElementById('spinButton');
+            const resultModal = document.getElementById('resultModal');
+            const blockedServiceElement = document.getElementById('blockedService');
+            const salaryAmountElement = document.getElementById('salaryAmount');
+            const closeButton = document.getElementById('closeButton');
+            
+            let isSpinning = false;
+            let currentPosition = 0;
+            
+            // Создаем элементы рулетки
+            function createRouletteItems() {
+                // Добавляем несколько копий элементов для бесконечного эффекта
+                for (let i = 0; i < 20; i++) {
+                    const service = services[i % services.length];
+                    
+                    const item = document.createElement('div');
+                    item.className = 'roulette-item';
+                    
+                    const icon = document.createElement('div');
+                    icon.className = 'roulette-icon';
+                    icon.innerHTML = `<i class="${service.icon}"></i>`;
+                    icon.style.color = service.color;
+                    
+                    const name = document.createElement('div');
+                    name.className = 'roulette-name';
+                    name.textContent = service.name;
+                    
+                    item.appendChild(icon);
+                    item.appendChild(name);
+                    rouletteTrack.appendChild(item);
+                }
+                
+                // Устанавливаем ширину трека в зависимости от количества элементов
+                const itemWidth = 180;
+                rouletteTrack.style.width = `${itemWidth * 20}px`;
+            }
+            
+            // Запуск рулетки
+            function spinRoulette() {
+                if (isSpinning) return;
+                
+                isSpinning = true;
+                spinButton.disabled = true;
+                
+                // Случайное количество прокруток (от 3 до 6 полных оборотов)
+                const spins = 3 + Math.floor(Math.random() * 4);
+                // Случайный выбор сервиса
+                const selectedIndex = Math.floor(Math.random() * services.length);
+                
+                // Вычисляем конечную позицию: текущая позиция + прокрутки + смещение к выбранному элементу
+                const itemWidth = 180;
+                const totalItems = 20; // Всего элементов в рулетке
+                const targetPosition = -(spins * totalItems * itemWidth + selectedIndex * itemWidth);
+                
+                // Анимация прокрутки
+                rouletteTrack.style.transition = 'transform 4s cubic-bezier(0.1, 0.4, 0.2, 1)';
+                rouletteTrack.style.transform = `translateX(${targetPosition}px)`;
+                
+                // Обновляем текущую позицию
+                currentPosition = targetPosition;
+                
+                // Показываем результат после завершения анимации
+                setTimeout(() => {
+                    showResult(services[selectedIndex]);
+                    isSpinning = false;
+                    spinButton.disabled = false;
+                }, 4000);
+            }
+            
+            // Показать результат
+            function showResult(service) {
+                // Генерация случайной зарплаты от 5000 до 20000
+                const salary = Math.floor(Math.random() * 15001) + 5000;
+                // Форматирование зарплаты с разделителями тысяч
+                const formattedSalary = salary.toLocaleString('ru-RU');
+                
+                blockedServiceElement.textContent = service.name;
+                blockedServiceElement.style.color = service.color;
+                salaryAmountElement.textContent = formattedSalary;
+                
+                resultModal.style.display = 'flex';
+            }
+            
+            // Закрыть модальное окно
+            function closeModal() {
+                resultModal.style.display = 'none';
+            }
+            
+            // Сброс рулетки к начальному состоянию
+            function resetRoulette() {
+                rouletteTrack.style.transition = 'none';
+                rouletteTrack.style.transform = 'translateX(0)';
+                currentPosition = 0;
+            }
+            
+            // Инициализация
+            createRouletteItems();
+            
+            // Обработчики событий
+            spinButton.addEventListener('click', spinRoulette);
+            closeButton.addEventListener('click', closeModal);
+            
+            // Закрытие модального окна при клике на фон
+            resultModal.addEventListener('click', function(event) {
+                if (event.target === resultModal) {
+                    closeModal();
+                }
+            });
+            
+            // Сброс рулетки при закрытии модального окна
+            closeButton.addEventListener('click', resetRoulette);
+        });
+    </script>
+</body>
+</html>
